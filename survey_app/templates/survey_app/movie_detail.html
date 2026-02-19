@@ -1,0 +1,23 @@
+{% extends "survey_app/base.html" %}
+
+{% block content %}
+<article class="card detail-card">
+  <h1>{{ movie.title }} ({{ movie.year }})</h1>
+  <p><strong>Genre:</strong> {{ movie.genre }}</p>
+  <p>{{ movie.description }}</p>
+
+  <h2>Related Reviews (SST-style labels)</h2>
+  <ul class="review-list">
+    {% for review in movie.reviews.all %}
+      <li>
+        <span class="pill {{ review.sentiment|lower }}">{{ review.sentiment }}</span>
+        {{ review.text }}
+      </li>
+    {% empty %}
+      <li>No reviews available.</li>
+    {% endfor %}
+  </ul>
+
+  <a class="btn" href="{% url 'survey_app:carousel' %}">Back to Carousel</a>
+</article>
+{% endblock %}

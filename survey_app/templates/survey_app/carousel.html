@@ -1,0 +1,46 @@
+{% extends "survey_app/base.html" %}
+
+{% block content %}
+<section class="grid-layout carousel-page single-column">
+  <div>
+    <h1>Task 1: Choose a Movie</h1>
+    <p>Click a movie from the carousel to view description and related reviews.</p>
+
+    <div class="carousel-shell">
+      <button class="carousel-control left" id="carouselPrev" aria-label="Previous movies">&#10094;</button>
+      <div class="carousel" id="movieCarousel">
+        {% for movie in movies %}
+          <button
+            class="movie-card"
+            data-movie-id="{{ movie.id }}"
+            data-title="{{ movie.title|escape }}"
+            data-year="{{ movie.year }}"
+            data-genre="{{ movie.genre|escape }}"
+            data-description="{{ movie.description|escape }}"
+          >
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" loading="lazy" onerror="this.src='/static/survey_app/posters/fallback.svg'">
+            <div class="meta">
+              <strong>{{ movie.title }}</strong>
+              <span>{{ movie.year }}</span>
+            </div>
+          </button>
+        {% endfor %}
+      </div>
+      <button class="carousel-control right" id="carouselNext" aria-label="Next movies">&#10095;</button>
+    </div>
+  </div>
+</section>
+
+<section id="movieDetailModal" class="movie-detail-overlay" hidden aria-hidden="true">
+  <div class="movie-detail-window" role="dialog" aria-modal="true" aria-labelledby="movieDetailTitle">
+    <div class="modal-header">
+      <h2 id="movieDetailTitle">Movie Details</h2>
+      <button id="closeMovieDetailModal" type="button" class="modal-close" aria-label="Close details">×</button>
+    </div>
+    <p id="movieDetailMeta" class="detail-meta"></p>
+    <p id="movieDetailDescription"></p>
+    <h3>Reviews</h3>
+    <ul id="movieDetailReviewsList" class="review-list"></ul>
+  </div>
+</section>
+{% endblock %}

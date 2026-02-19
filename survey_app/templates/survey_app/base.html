@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movie Survey</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'survey_app/css/styles.css' %}">
+</head>
+<body data-record-webcam="{{ record_webcam|default:False|yesno:'1,0' }}">
+  <header class="topbar">
+    <div class="brand">Movie Preference Study</div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+  <script src="{% static 'survey_app/js/survey.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "survey_app/base.html" %}
+
+{% block content %}
+<section class="card consent-card">
+  <h1>Consent Form</h1>
+  <p>
+    During this survey, your webcam feed and screen activity may be recorded for research purposes.
+    Recorded clips are used only for study analysis.
+  </p>
+  <p>
+    By continuing, you consent to participate.
+  </p>
+
+  <form method="post" class="consent-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field">{{ form.participant_tag.label_tag }} {{ form.participant_tag }}</div>
+    <div class="field checkbox-field">{{ form.consent }} {{ form.consent.label_tag }}</div>
+    {% for field in form %}
+      {% for error in field.errors %}
+        <div class="error">{{ error }}</div>
+      {% endfor %}
+    {% endfor %}
+    <button type="submit" class="btn">I Consent and Start</button>
+  </form>
+</section>
+{% endblock %}
