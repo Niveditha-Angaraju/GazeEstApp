@@ -4,7 +4,7 @@ Flow implemented:
 1. Consent form (explicit webcam recording notice)
 2. Movie carousel (IMDb-style set of movies)
 3. Click movie -> description appears immediately
-4. Optional detail page with review snippets (SST-labeled)
+4. Full-screen detail + review view (SST-labeled; powered by `pytreebank` when available)
 5. Webcam clips uploaded in the background after consent
 
 ## Quick start
@@ -24,4 +24,8 @@ Open: `http://127.0.0.1:8000/`
 
 - Default DB is SQLite (`db.sqlite3`).
 - Webcam clips are stored under `media/webcam_clips/`.
+- Screen clips are stored under `media/screen_clips/`.
+- Temporary recording chunks are accumulated under `media/tmp_recordings/` and finalized to MP4.
+- If `pytreebank` loads successfully, movie reviews are sampled from SST "very positive" and
+  "very negative" sentences; otherwise static fallback reviews are used.
 - If you want SQL Server later, change `DATABASES` in `survey_project/settings.py` to use `mssql-django`.

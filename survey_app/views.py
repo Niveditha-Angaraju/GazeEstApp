@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from .forms import ConsentForm
 from .models import Movie, MovieSelection, ParticipantSession, Review, ScreenClip, WebcamClip
 from .movie_data import MOVIES
+from .sst_reviews import build_movie_review_map
 
 
 CONSENT_RUN_KEY = "consent_for_current_run"
@@ -75,6 +76,12 @@ def convert_webm_to_mp4(relative_webm_path: str, relative_mp4_path: str | None =
 
 
 def seed_movie_data() -> None:
+    fallback_review_map = {item["imdb_id"]: item["reviews"] for item in MOVIES}
+    try:
+        sst_review_map = build_movie_review_map(list(fallback_review_map.keys()))
+    except Exception:
+        sst_review_map = {}
+
     for item in MOVIES:
         movie, _ = Movie.objects.update_or_create(
             imdb_id=item["imdb_id"],
@@ -86,18 +93,19 @@ def seed_movie_data() -> None:
                 "description": item["description"],
             },
         )
-        if not movie.reviews.exists():
-            Review.objects.bulk_create(
-                [
-                    Review(
-                        movie=movie,
-                        source="SST",
-                        sentiment=review["sentiment"],
-                        text=review["text"],
-                    )
-                    for review in item["reviews"]
-                ]
-            )
+        reviews = sst_review_map.get(item["imdb_id"], fallback_review_map[item["imdb_id"]])
+        movie.reviews.all().delete()
+        Review.objects.bulk_create(
+            [
+                Review(
+                    movie=movie,
+                    source=review.get("source", "SST"),
+                    sentiment=review["sentiment"],
+                    text=review["text"],
+                )
+                for review in reviews
+            ]
+        )
 
 
 @require_http_methods(["GET", "POST"])
