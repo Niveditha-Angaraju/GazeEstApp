@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import subprocess
 
@@ -8,7 +9,15 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .forms import ConsentForm
-from .models import Movie, MovieSelection, ParticipantSession, Review, ScreenClip, WebcamClip
+from .models import (
+    Movie,
+    MovieReviewResponse,
+    MovieSelection,
+    ParticipantSession,
+    Review,
+    ScreenClip,
+    WebcamClip,
+)
 from .movie_data import MOVIES
 from .sst_reviews import build_movie_review_map
 
@@ -178,6 +187,42 @@ def movie_reviews_api(request: HttpRequest, movie_id: int) -> JsonResponse:
         for review in movie.reviews.all()
     ]
     return JsonResponse({"ok": True, "movie_id": movie.id, "reviews": reviews})
+
+
+@require_POST
+def submit_movie_response(request: HttpRequest, movie_id: int) -> JsonResponse:
+    participant = get_or_create_participant(request)
+    if not participant.consent_given or not request.session.get(CONSENT_RUN_KEY, False):
+        return JsonResponse({"error": "Consent required"}, status=403)
+
+    movie = get_object_or_404(Movie, id=movie_id)
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except Exception:
+        return JsonResponse({"ok": False, "error": "Invalid payload"}, status=400)
+
+    sentiment_choice = str(payload.get("sentiment_choice", "")).lower().strip()
+    if sentiment_choice not in {"positive", "neutral", "negative"}:
+        return JsonResponse({"ok": False, "error": "Invalid sentiment choice"}, status=400)
+
+    try:
+        rating_choice = float(payload.get("rating_choice"))
+    except (TypeError, ValueError):
+        return JsonResponse({"ok": False, "error": "Invalid rating value"}, status=400)
+
+    if rating_choice < 0.5 or rating_choice > 5.0 or (rating_choice * 2) % 1 != 0:
+        return JsonResponse({"ok": False, "error": "Rating must be in 0.5 increments"}, status=400)
+
+    MovieReviewResponse.objects.update_or_create(
+        participant=participant,
+        movie=movie,
+        defaults={
+            "review_text": str(payload.get("review_text", "")),
+            "sentiment_choice": sentiment_choice,
+            "rating_choice": rating_choice,
+        },
+    )
+    return JsonResponse({"ok": True})
 
 
 @require_POST

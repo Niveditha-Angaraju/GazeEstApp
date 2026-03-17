@@ -64,3 +64,28 @@ class ScreenClip(models.Model):
     )
     clip = models.FileField(upload_to="screen_clips/")
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class MovieReviewResponse(models.Model):
+    participant = models.ForeignKey(
+        ParticipantSession,
+        on_delete=models.CASCADE,
+        related_name="movie_review_responses",
+    )
+    movie = models.ForeignKey(
+        Movie,
+        on_delete=models.CASCADE,
+        related_name="responses",
+    )
+    review_text = models.TextField(blank=True)
+    sentiment_choice = models.CharField(max_length=12)
+    rating_choice = models.DecimalField(max_digits=2, decimal_places=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["participant", "movie"],
+                name="unique_movie_response_per_participant",
+            )
+        ]

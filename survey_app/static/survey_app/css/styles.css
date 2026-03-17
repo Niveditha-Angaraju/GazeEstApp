@@ -32,7 +32,7 @@ body {
 }
 
 .container {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 1.5rem auto;
   padding: 0 1rem 2rem;
 }
@@ -49,12 +49,9 @@ h1 { margin-top: 0; }
 
 .grid-layout {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr;
   gap: 1rem;
 }
-
-.grid-layout > div { min-width: 0; }
-.single-column { grid-template-columns: 1fr; }
 
 .carousel-page {
   min-height: calc(100vh - 140px);
@@ -68,23 +65,20 @@ h1 { margin-top: 0; }
 
 .carousel-shell {
   margin-top: 1rem;
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: center;
-  gap: 0.6rem;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
 .carousel {
   display: flex;
   gap: 0.8rem;
-  overflow-x: auto;
+  overflow: hidden;
   padding: 0.2rem 0 0.4rem;
-  scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
   align-items: stretch;
+  will-change: transform;
 }
 
 .carousel::-webkit-scrollbar {
@@ -93,7 +87,6 @@ h1 { margin-top: 0; }
 
 .movie-card {
   min-width: 230px;
-  scroll-snap-align: start;
   border: 1px solid rgba(20, 25, 38, 0.15);
   border-radius: 12px;
   background: #fff;
@@ -101,15 +94,18 @@ h1 { margin-top: 0; }
   padding: 0;
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.5s ease, box-shadow 0.5s ease, opacity 0.5s ease;
   display: flex;
   flex-direction: column;
+  transform: scale(0.9);
+  opacity: 0.6;
 }
 
-.movie-card:hover,
-.movie-card:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+.movie-card.active-card {
+  transform: scale(1.03);
+  opacity: 1;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24);
+  border-color: rgba(18, 80, 204, 0.45);
 }
 
 .movie-card img {
@@ -140,7 +136,7 @@ h1 { margin-top: 0; }
   height: 100vh;
   margin: 0;
   background: #ffffff;
-  padding: 2.6rem 3rem;
+  padding: 2rem 2.4rem;
   overflow: auto;
 }
 
@@ -153,50 +149,118 @@ h1 { margin-top: 0; }
 
 .modal-header h2 {
   margin: 0;
-  font-size: clamp(2rem, 3.2vw, 3.1rem);
+  font-size: clamp(1.8rem, 2.8vw, 2.8rem);
   line-height: 1.15;
 }
+
 .detail-meta {
   color: var(--muted);
-  margin: 0.6rem 0 1.2rem;
-  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
-  line-height: 1.35;
+  margin: 0.6rem 0 1rem;
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
 }
 
 #movieDetailDescription {
-  font-size: clamp(1.35rem, 2.2vw, 2rem);
-  line-height: 1.5;
-  max-width: 65ch;
-  margin: 0 0 1.4rem;
+  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  line-height: 1.55;
+  margin: 0 0 1.2rem;
 }
 
-.movie-detail-window h3 {
-  font-size: clamp(1.4rem, 2.1vw, 2rem);
-  margin: 0.4rem 0 0.8rem;
+.review-block {
+  background: #f6f9ff;
+  border: 1px solid #d9e4f7;
+  border-radius: 12px;
+  padding: 1rem;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.question-block {
+  margin-top: 1.2rem;
+}
+
+.question-block h3 {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+}
+
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.option-row label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.05rem;
+}
+
+.star-rating-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.star-rating {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.star {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  color: #b7c2d9;
+}
+
+.star-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.star-hit {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.star-hit.left { left: 0; }
+.star-hit.right { right: 0; }
+
+.star.full .star-icon {
+  color: #f8b500;
+}
+
+.star.half .star-icon {
+  color: transparent;
+  background: linear-gradient(90deg, #f8b500 50%, #b7c2d9 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.rating-value {
+  font-size: 1.05rem;
+  color: var(--muted);
 }
 
 .modal-close {
   border: none;
   background: transparent;
-  font-size: 1.8rem;
+  font-size: 2rem;
   line-height: 1;
   cursor: pointer;
   color: #1a2238;
-}
-
-.carousel-control {
-  height: 44px;
-  width: 44px;
-  border: 1px solid rgba(20, 25, 38, 0.2);
-  border-radius: 50%;
-  background: #fff;
-  color: #1f4ab8;
-  font-size: 1.4rem;
-  cursor: pointer;
-}
-
-.carousel-control:hover {
-  background: #eef3ff;
 }
 
 .btn {
@@ -209,10 +273,8 @@ h1 { margin-top: 0; }
   padding: 0.65rem 1rem;
   font-weight: 600;
   cursor: pointer;
+  margin-top: 1rem;
 }
-
-.btn-secondary { background: #1f4ab8; }
-.btn.disabled { opacity: 0.55; pointer-events: none; }
 
 .field { margin-bottom: 0.8rem; }
 .field input[type="text"] {
@@ -225,49 +287,32 @@ h1 { margin-top: 0; }
 .checkbox-field { display: flex; gap: 0.5rem; align-items: start; }
 .error { color: var(--danger); margin-bottom: 0.4rem; }
 
-.webcam-card { margin-top: 1rem; }
-.camera-wrap {
-  margin-top: 0.6rem;
-  display: grid;
-  gap: 0.5rem;
-}
+.status { color: var(--muted); margin-top: 0.6rem; }
 
-#webcamPreview {
-  width: 100%;
-  max-width: 420px;
-  border-radius: 12px;
-  background: #10131c;
-}
-
-.status { color: var(--muted); }
-
-.detail-card { max-width: 780px; }
 .review-list { padding-left: 1.2rem; }
 .review-list li {
   margin-bottom: 1rem;
-  font-size: clamp(1.2rem, 2vw, 1.85rem);
+  font-size: 1.1rem;
   line-height: 1.45;
 }
 
 .pill {
   display: inline-block;
-  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+  font-size: 0.9rem;
   border-radius: 999px;
   padding: 0.15rem 0.7rem;
   margin-right: 0.65rem;
   border: 1px solid transparent;
 }
+
 .pill.positive { background: #d2f8e4; border-color: #70d59d; }
 .pill.neutral { background: #e8ecf8; border-color: #a9b6da; }
 .pill.negative { background: #fce1dd; border-color: #ec978b; }
 
 @media (max-width: 900px) {
-  .grid-layout { grid-template-columns: 1fr; }
   .carousel-page { min-height: auto; }
-  .carousel-shell { grid-template-columns: 1fr; }
-  .carousel-control { display: none; }
   .movie-card { min-width: 190px; }
   .movie-card img { aspect-ratio: 9 / 13; height: auto; }
-  .movie-detail-window { padding: 1.4rem 1rem; }
-  #movieDetailDescription { max-width: none; }
+  .movie-detail-window { padding: 1.2rem 1rem; }
+  .option-row { gap: 0.6rem; }
 }

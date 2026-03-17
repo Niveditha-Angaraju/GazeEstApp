@@ -4,10 +4,9 @@
 <section class="grid-layout carousel-page single-column">
   <div>
     <h1>Task 1: Choose a Movie</h1>
-    <p>Click a movie from the carousel to view description and related reviews.</p>
+    <p>The carousel auto-scrolls continuously. Click a movie card to answer the questions.</p>
 
     <div class="carousel-shell">
-      <button class="carousel-control left" id="carouselPrev" aria-label="Previous movies">&#10094;</button>
       <div class="carousel" id="movieCarousel">
         {% for movie in movies %}
           <button
@@ -26,7 +25,6 @@
           </button>
         {% endfor %}
       </div>
-      <button class="carousel-control right" id="carouselNext" aria-label="Next movies">&#10095;</button>
     </div>
   </div>
 </section>
@@ -39,8 +37,29 @@
     </div>
     <p id="movieDetailMeta" class="detail-meta"></p>
     <p id="movieDetailDescription"></p>
-    <h3>Reviews</h3>
-    <ul id="movieDetailReviewsList" class="review-list"></ul>
+
+    <h3>Review</h3>
+    <p id="movieReviewText" class="review-block"></p>
+
+    <div class="question-block">
+      <h3>What is the sentiment of the review that you just read?</h3>
+      <div id="sentimentOptions" class="option-row">
+        <label><input type="radio" name="sentiment" value="positive"> Positive</label>
+        <label><input type="radio" name="sentiment" value="neutral"> Neutral</label>
+        <label><input type="radio" name="sentiment" value="negative"> Negative</label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <h3>According to you, what rating would this person have given for this movie?</h3>
+      <div class="star-rating-wrap">
+        <div id="starRating" class="star-rating" role="slider" aria-label="Star rating"></div>
+        <span id="ratingValue" class="rating-value">0.0 / 5.0</span>
+      </div>
+    </div>
+
+    <button id="submitResponseBtn" type="button" class="btn">Submit Response</button>
+    <div id="responseStatus" class="status"></div>
   </div>
 </section>
 {% endblock %}
