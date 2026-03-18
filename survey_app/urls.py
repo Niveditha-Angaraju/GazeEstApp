@@ -6,6 +6,7 @@ app_name = "survey_app"
 
 urlpatterns = [
     path("", views.consent_view, name="consent"),
+<<<<<<< HEAD
     path("capture-session/", views.capture_session_view, name="capture_session"),
     path("movies/", views.carousel_view, name="carousel"),
     path("movies/<int:movie_id>/", views.movie_detail_view, name="movie_detail"),
@@ -15,6 +16,10 @@ urlpatterns = [
     path("news/<int:article_id>/questions/", views.news_questions_view, name="news_questions"),
     path("next-task/", views.next_task_view, name="next_task"),
     path("thank-you/", views.thank_you_view, name="thank_you"),
+=======
+    path("movies/", views.carousel_view, name="carousel"),
+    path("movies/<int:movie_id>/", views.movie_detail_view, name="movie_detail"),
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
     path("api/movies/<int:movie_id>/select/", views.select_movie, name="select_movie"),
     path("api/movies/<int:movie_id>/reviews/", views.movie_reviews_api, name="movie_reviews_api"),
     path("api/movies/<int:movie_id>/response/", views.submit_movie_response, name="submit_movie_response"),

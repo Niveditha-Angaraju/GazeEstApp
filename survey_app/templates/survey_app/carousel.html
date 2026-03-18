@@ -4,6 +4,7 @@
 <section class="grid-layout carousel-page single-column">
   <div>
     <h1>Task 1: Choose a Movie</h1>
+<<<<<<< HEAD
     {% if progress.minimum_met %}
       <p>You have completed the required 3 movie reviews. You can review another movie one at a time or move to the next task.</p>
       <div class="carousel-actions">
@@ -45,6 +46,64 @@
         <a class="btn" href="{% url 'survey_app:next_task' %}">Move to the next task</a>
       </div>
     {% endif %}
+=======
+    <p>The carousel auto-scrolls continuously. Click a movie card to answer the questions.</p>
+
+    <div class="carousel-shell">
+      <div class="carousel" id="movieCarousel">
+        {% for movie in movies %}
+          <button
+            class="movie-card"
+            data-movie-id="{{ movie.id }}"
+            data-title="{{ movie.title|escape }}"
+            data-year="{{ movie.year }}"
+            data-genre="{{ movie.genre|escape }}"
+            data-description="{{ movie.description|escape }}"
+          >
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" loading="lazy" onerror="this.src='/static/survey_app/posters/fallback.svg'">
+            <div class="meta">
+              <strong>{{ movie.title }}</strong>
+              <span>{{ movie.year }}</span>
+            </div>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="movieDetailModal" class="movie-detail-overlay" hidden aria-hidden="true">
+  <div class="movie-detail-window" role="dialog" aria-modal="true" aria-labelledby="movieDetailTitle">
+    <div class="modal-header">
+      <h2 id="movieDetailTitle">Movie Details</h2>
+      <button id="closeMovieDetailModal" type="button" class="modal-close" aria-label="Close details">×</button>
+    </div>
+    <p id="movieDetailMeta" class="detail-meta"></p>
+    <p id="movieDetailDescription"></p>
+
+    <h3>Review</h3>
+    <p id="movieReviewText" class="review-block"></p>
+
+    <div class="question-block">
+      <h3>What is the sentiment of the review that you just read?</h3>
+      <div id="sentimentOptions" class="option-row">
+        <label><input type="radio" name="sentiment" value="positive"> Positive</label>
+        <label><input type="radio" name="sentiment" value="neutral"> Neutral</label>
+        <label><input type="radio" name="sentiment" value="negative"> Negative</label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <h3>According to you, what rating would this person have given for this movie?</h3>
+      <div class="star-rating-wrap">
+        <div id="starRating" class="star-rating" role="slider" aria-label="Star rating"></div>
+        <span id="ratingValue" class="rating-value">0.0 / 5.0</span>
+      </div>
+    </div>
+
+    <button id="submitResponseBtn" type="button" class="btn">Submit Response</button>
+    <div id="responseStatus" class="status"></div>
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
   </div>
 </section>
 {% endblock %}

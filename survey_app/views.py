@@ -13,14 +13,18 @@ from .models import (
     Movie,
     MovieReviewResponse,
     MovieSelection,
+<<<<<<< HEAD
     NewsArticle,
     NewsArticleResponse,
+=======
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
     ParticipantSession,
     Review,
     ScreenClip,
     WebcamClip,
 )
 from .movie_data import MOVIES
+<<<<<<< HEAD
 from .news_data import NEWS_ARTICLES
 
 CONSENT_RUN_KEY = "consent_for_current_run"
@@ -28,6 +32,12 @@ MINIMUM_REQUIRED_REVIEWS = 3
 MINIMUM_REQUIRED_NEWS_ARTICLES = 2
 ACTIVE_REVIEW_SESSION_KEY = "active_movie_review"
 ACTIVE_ARTICLE_SESSION_KEY = "active_news_article"
+=======
+from .sst_reviews import build_movie_review_map
+
+
+CONSENT_RUN_KEY = "consent_for_current_run"
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
 
 
 def get_or_create_participant(request: HttpRequest) -> ParticipantSession:
@@ -42,6 +52,7 @@ def get_or_create_participant(request: HttpRequest) -> ParticipantSession:
     return participant
 
 
+<<<<<<< HEAD
 def get_review_progress(participant: ParticipantSession) -> dict[str, int | bool]:
     reviewed_count = participant.movie_review_responses.count()
     remaining_required = max(MINIMUM_REQUIRED_REVIEWS - reviewed_count, 0)
@@ -88,6 +99,8 @@ def get_active_article_body(request: HttpRequest, article: NewsArticle) -> str:
     return article.body
 
 
+=======
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
 def append_chunk_to_media_file(uploaded_clip, relative_path: str) -> None:
     abs_path = Path(settings.MEDIA_ROOT) / relative_path
     abs_path.parent.mkdir(parents=True, exist_ok=True)
@@ -136,6 +149,15 @@ def convert_webm_to_mp4(relative_webm_path: str, relative_mp4_path: str | None =
 
 
 def seed_movie_data() -> None:
+<<<<<<< HEAD
+=======
+    fallback_review_map = {item["imdb_id"]: item["reviews"] for item in MOVIES}
+    try:
+        sst_review_map = build_movie_review_map(list(fallback_review_map.keys()))
+    except Exception:
+        sst_review_map = {}
+
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
     for item in MOVIES:
         movie, _ = Movie.objects.update_or_create(
             imdb_id=item["imdb_id"],
@@ -147,7 +169,11 @@ def seed_movie_data() -> None:
                 "description": item["description"],
             },
         )
+<<<<<<< HEAD
         reviews = item["reviews"]
+=======
+        reviews = sst_review_map.get(item["imdb_id"], fallback_review_map[item["imdb_id"]])
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
         movie.reviews.all().delete()
         Review.objects.bulk_create(
             [
@@ -162,6 +188,7 @@ def seed_movie_data() -> None:
         )
 
 
+<<<<<<< HEAD
 def seed_news_data() -> None:
     for item in NEWS_ARTICLES:
         NewsArticle.objects.update_or_create(
@@ -180,6 +207,13 @@ def seed_news_data() -> None:
 def consent_view(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         participant = get_or_create_participant(request)
+=======
+@require_http_methods(["GET", "POST"])
+def consent_view(request: HttpRequest) -> HttpResponse:
+    participant = get_or_create_participant(request)
+
+    if request.method == "POST":
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
         form = ConsentForm(request.POST)
         if form.is_valid():
             participant.consent_given = True
@@ -187,6 +221,7 @@ def consent_view(request: HttpRequest) -> HttpResponse:
             participant.participant_tag = form.cleaned_data.get("participant_tag", "")
             participant.save(update_fields=["consent_given", "consented_at", "participant_tag"])
             request.session[CONSENT_RUN_KEY] = True
+<<<<<<< HEAD
             return redirect("/movies/?start_capture=1")
     else:
         participant = ParticipantSession.objects.create()
@@ -204,6 +239,14 @@ def consent_view(request: HttpRequest) -> HttpResponse:
             "reset_capture_session": True,
         },
     )
+=======
+            return redirect("survey_app:carousel")
+    else:
+        request.session[CONSENT_RUN_KEY] = False
+        form = ConsentForm()
+
+    return render(request, "survey_app/consent.html", {"form": form, "record_webcam": False})
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
 
 
 @require_GET
@@ -213,6 +256,7 @@ def carousel_view(request: HttpRequest) -> HttpResponse:
         return redirect("survey_app:consent")
 
     seed_movie_data()
+<<<<<<< HEAD
     reviewed_movie_ids = participant.movie_review_responses.values_list("movie_id", flat=True)
     movies = Movie.objects.prefetch_related("reviews").exclude(id__in=reviewed_movie_ids)
     progress = get_review_progress(participant)
@@ -246,6 +290,10 @@ def news_carousel_view(request: HttpRequest) -> HttpResponse:
             "record_webcam": True,
         },
     )
+=======
+    movies = Movie.objects.prefetch_related("reviews").all()
+    return render(request, "survey_app/carousel.html", {"movies": movies, "record_webcam": True})
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
 
 
 @require_GET
@@ -255,6 +303,7 @@ def movie_detail_view(request: HttpRequest, movie_id: int) -> HttpResponse:
         return redirect("survey_app:consent")
 
     movie = get_object_or_404(Movie.objects.prefetch_related("reviews"), id=movie_id)
+<<<<<<< HEAD
     if participant.movie_review_responses.filter(movie=movie).exists():
         return redirect("survey_app:carousel")
     MovieSelection.objects.create(participant=participant, movie=movie)
@@ -422,6 +471,9 @@ def news_questions_view(request: HttpRequest, article_id: int) -> HttpResponse:
             "record_webcam": True,
         },
     )
+=======
+    return render(request, "survey_app/movie_detail.html", {"movie": movie, "record_webcam": True})
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
 
 
 @require_POST
@@ -431,8 +483,11 @@ def select_movie(request: HttpRequest, movie_id: int) -> JsonResponse:
         return JsonResponse({"error": "Consent required"}, status=403)
 
     movie = get_object_or_404(Movie, id=movie_id)
+<<<<<<< HEAD
     if participant.movie_review_responses.filter(movie=movie).exists():
         return JsonResponse({"error": "Movie already reviewed"}, status=409)
+=======
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
     MovieSelection.objects.create(participant=participant, movie=movie)
     return JsonResponse(
         {
@@ -450,8 +505,11 @@ def movie_reviews_api(request: HttpRequest, movie_id: int) -> JsonResponse:
         return JsonResponse({"error": "Consent required"}, status=403)
 
     movie = get_object_or_404(Movie.objects.prefetch_related("reviews"), id=movie_id)
+<<<<<<< HEAD
     if participant.movie_review_responses.filter(movie=movie).exists():
         return JsonResponse({"error": "Movie already reviewed"}, status=409)
+=======
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
     reviews = [
         {"sentiment": review.sentiment, "text": review.text}
         for review in movie.reviews.all()
@@ -466,8 +524,11 @@ def submit_movie_response(request: HttpRequest, movie_id: int) -> JsonResponse:
         return JsonResponse({"error": "Consent required"}, status=403)
 
     movie = get_object_or_404(Movie, id=movie_id)
+<<<<<<< HEAD
     if participant.movie_review_responses.filter(movie=movie).exists():
         return JsonResponse({"ok": False, "error": "Movie already reviewed"}, status=409)
+=======
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
     try:
         payload = json.loads(request.body.decode("utf-8"))
     except Exception:
@@ -485,6 +546,7 @@ def submit_movie_response(request: HttpRequest, movie_id: int) -> JsonResponse:
     if rating_choice < 0.5 or rating_choice > 5.0 or (rating_choice * 2) % 1 != 0:
         return JsonResponse({"ok": False, "error": "Rating must be in 0.5 increments"}, status=400)
 
+<<<<<<< HEAD
     MovieReviewResponse.objects.create(
         participant=participant,
         movie=movie,
@@ -530,6 +592,18 @@ def capture_session_view(request: HttpRequest) -> HttpResponse:
         return redirect("survey_app:consent")
 
     return render(request, "survey_app/capture_session.html", {"record_webcam": False})
+=======
+    MovieReviewResponse.objects.update_or_create(
+        participant=participant,
+        movie=movie,
+        defaults={
+            "review_text": str(payload.get("review_text", "")),
+            "sentiment_choice": sentiment_choice,
+            "rating_choice": rating_choice,
+        },
+    )
+    return JsonResponse({"ok": True})
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
 
 
 @require_POST

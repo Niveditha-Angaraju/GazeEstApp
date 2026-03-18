@@ -1,6 +1,7 @@
 {% extends "survey_app/base.html" %}
 
 {% block content %}
+<<<<<<< HEAD
 <section class="review-stage">
   <p class="stage-kicker">{{ movie.title }} ({{ movie.year }})</p>
   <div class="review-focus card">
@@ -8,4 +9,25 @@
   </div>
   <a class="btn review-cta" href="{% url 'survey_app:movie_questions' movie.id %}">Review Questions</a>
 </section>
+=======
+<article class="card detail-card">
+  <h1>{{ movie.title }} ({{ movie.year }})</h1>
+  <p><strong>Genre:</strong> {{ movie.genre }}</p>
+  <p>{{ movie.description }}</p>
+
+  <h2>Related Reviews (SST-style labels)</h2>
+  <ul class="review-list">
+    {% for review in movie.reviews.all %}
+      <li>
+        <span class="pill {{ review.sentiment|lower }}">{{ review.sentiment }}</span>
+        {{ review.text }}
+      </li>
+    {% empty %}
+      <li>No reviews available.</li>
+    {% endfor %}
+  </ul>
+
+  <a class="btn" href="{% url 'survey_app:carousel' %}">Back to Carousel</a>
+</article>
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
 {% endblock %}

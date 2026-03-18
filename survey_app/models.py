@@ -89,6 +89,7 @@ class MovieReviewResponse(models.Model):
                 name="unique_movie_response_per_participant",
             )
         ]
+<<<<<<< HEAD
 
 
 class NewsArticle(models.Model):
@@ -127,3 +128,5 @@ class NewsArticleResponse(models.Model):
                 name="unique_news_response_per_participant",
             )
         ]
+=======
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32

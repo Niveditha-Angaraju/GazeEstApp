@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<<<<<<< HEAD
   <title>Sentiment Analysis Study</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
   {% load static %}
@@ -14,11 +15,25 @@
 >
   <header class="topbar">
     <div class="brand">Sentiment Analysis Study</div>
+=======
+  <title>Movie Survey</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'survey_app/css/styles.css' %}">
+</head>
+<body data-record-webcam="{{ record_webcam|default:False|yesno:'1,0' }}">
+  <header class="topbar">
+    <div class="brand">Movie Preference Study</div>
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
   </header>
   <main class="container">
     {% block content %}{% endblock %}
   </main>
   {% block scripts %}{% endblock %}
+<<<<<<< HEAD
   <script src="{% static 'survey_app/js/survey.js' %}?v=20260318-16"></script>
+=======
+  <script src="{% static 'survey_app/js/survey.js' %}?v=20260312-2"></script>
+>>>>>>> 0cbf213a3b63d5e61085cccd8c91e9e107b84e32
 </body>
 </html>
