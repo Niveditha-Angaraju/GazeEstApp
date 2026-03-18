@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentiment Analysis Study</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'survey_app/css/styles.css' %}?v=20260318-12">
+</head>
+<body
+  data-record-webcam="{{ record_webcam|default:False|yesno:'1,0' }}"
+  data-reset-capture-session="{{ reset_capture_session|default:False|yesno:'1,0' }}"
+>
+  <header class="topbar">
+    <div class="brand">Sentiment Analysis Study</div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+  <script src="{% static 'survey_app/js/survey.js' %}?v=20260318-16"></script>
+</body>
+</html>

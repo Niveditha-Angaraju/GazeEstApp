@@ -1,0 +1,28 @@
+{% extends "survey_app/base.html" %}
+
+{% block content %}
+<section class="question-stage">
+  <p class="stage-kicker">{{ article.source }}</p>
+
+  <form method="post" class="question-form card">
+    {% csrf_token %}
+    {% if error_message %}
+      <p class="error">{{ error_message }}</p>
+    {% endif %}
+
+    <div class="question-block large">
+      <h2>{{ article.headline }}</h2>
+    </div>
+
+    <div class="question-block large">
+      <h2>Is this news article fake or real?</h2>
+      <div class="option-row large">
+        <label><input type="radio" name="classification_choice" value="real" {% if selected_classification == "real" %}checked{% endif %}> Real</label>
+        <label><input type="radio" name="classification_choice" value="fake" {% if selected_classification == "fake" %}checked{% endif %}> Fake</label>
+      </div>
+    </div>
+
+    <button type="submit" class="btn">Submit Response</button>
+  </form>
+</section>
+{% endblock %}
